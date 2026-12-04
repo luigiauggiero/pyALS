@@ -92,7 +92,7 @@ class MOP(pyamosa.Problem):
         print("Optimized resources metrics:")
         for m in self.hw_config.metrics:
             print(f"\t - {m}")
-        print(f"#vars: {self.n_vars}, ub:{self.upper_bound}, #conf.s {np.prod([ float(x + 1) for x in self.upper_bound ])}.")
+        print(f"#vars: {self.n_vars}, ub:{self.upper_bound}, #conf.s {np.prod([ float(x) for x in self.upper_bound ])}.")
         print(f"Baseline requirements. Nodes: {self.baseline_and_gates}. Depth: {self.baseline_depth}. Switching: {self.baseline_switching}")
 
     def evaluate(self, x, out):
@@ -186,7 +186,7 @@ class MOP(pyamosa.Problem):
         return [self.error_labels[m] for m in self.error_config.metrics] + [self.hw_labels[m] for m in self.hw_config.metrics] if self.error_config.builtin_metric else ["Error"] + [self.hw_labels[m] for m in self.hw_config.metrics]
 
     def get_upper_bound(self):
-        return [len(e) - 1 for c in [{"name": c["name"], "spec": c["spec"]} for c in self.graph.get_cells()] for e in self.catalog if e[0]["spec"] == c["spec"] or negate(e[0]["spec"]) == c["spec"] ]
+        return [len(e) for c in [{"name": c["name"], "spec": c["spec"]} for c in self.graph.get_cells()] for e in self.catalog if e[0]["spec"] == c["spec"] or negate(e[0]["spec"]) == c["spec"] ]
 
     @staticmethod
     def evaluate_output(graph, samples, configuration):
