@@ -75,6 +75,7 @@ class MOP(pyamosa.Problem):
         self.n_vars = self.graph.get_num_cells()
         self.upper_bound = self.get_upper_bound()
         self.samples = None
+        self.exhaustive = False # set by generate_samples(); IAMOP datasets are always treated as samples
         pyamosa.Problem.__init__(self, self.n_vars, [pyamosa.Type.INTEGER] * self.n_vars, [0] * self.n_vars, self.upper_bound, len(self.error_config.metrics) + len(self.hw_config.metrics), len(self.error_config.metrics))
         
     def init(self):
@@ -127,6 +128,8 @@ class MOP(pyamosa.Problem):
         print(f"Generating the full input assignment...")
         input_assignments = [list(i) for i in itertools.product([False, True], repeat = len(PIs))]
         random.shuffle(input_assignments)
+        # remember whether every input combination is simulated: in that case the error is exact
+        self.exhaustive = self.error_config.n_vectors == 0 or self.error_config.n_vectors >= 2 ** len(PIs)
         if self.error_config.n_vectors == 0:
             self.error_config.n_vectors = 2 ** len(PIs)
         else:
@@ -221,7 +224,8 @@ class MOP(pyamosa.Problem):
 
     def get_ep(self, outputs, weights):
         rs = sum(o["e"] != o["a"] for o in outputs) / len(outputs)
-        if self.error_config.n_vectors != 0:
+        if self.error_config.n_vectors != 0 and not self.exhaustive:
+            # sampled evaluation: upper confidence bound (Wilson-like, z = 3)
             return float(np.min([1.0, rs + 4.5 / self.error_config.n_vectors * (1 + np.sqrt(1 + 4 / 9 * self.error_config.n_vectors * rs * (1 - rs)))]))
         else:
             return float(rs)
