@@ -125,9 +125,16 @@ def create_optimizer(ctx):
 @click.option('-c', '--conf', type=click.Path(exists=True, dir_okay=False), default = None, help = "Json configuration file")
 @click.option('-j', "--ncpus", type = int, help = f"Number of parallel jobs to be used turing DSE. By default, it is {cpu_count()}", default = cpu_count())
 @click.option('-d', '--dataset', type=click.Path(exists=True, dir_okay=False), default = None, help = "Reference dataset, in Json format")
+@click.option('-s', '--seed', type = int, default = None, help = "Seed for the random number generators (random, numpy), for reproducible runs")
 @click.pass_context
-def cli(ctx, conf, ncpus, dataset):
+def cli(ctx, conf, ncpus, dataset, seed):
     ctx.ensure_object(dict)
+    if seed is not None:
+        import numpy
+        random.seed(seed)
+        numpy.random.seed(seed)
+        print(f"Random seed: {seed}")
+    ctx.obj['seed'] = seed
     ctx.obj['configfile'] = conf
     ctx.obj['ncpus'] = ncpus
     ctx.obj['dataset'] = dataset
